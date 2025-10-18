@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Malware Simulator — Pink Theme (Educational)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0710;
+      --card:#1a0f17;
+      --muted:#e7cfe0;
+      --pink-1:#ff66b3;
+      --pink-2:#ff4d9e;
+      --accent:#ff83c7;
+      --soft:#fde8f4;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,Arial,sans-serif}
+    body{background:linear-gradient(180deg,#05020a 0%,var(--bg) 100%);color:var(--soft);margin:0;padding:20px}
+    .wrap{max-width:1180px;margin:0 auto}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--pink-1),var(--pink-2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#240014}
+    h1{font-size:20px;margin:0}
+    .subtitle{color:var(--muted);font-size:13px}
+
+    nav{display:flex;gap:8px}
+    .nav-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:8px;color:var(--soft);cursor:pointer}
+    .nav-btn.primary{background:linear-gradient(90deg,var(--pink-1),var(--pink-2));color:#240014;border:none}
+
+    /* Home */
+    .home{display:flex;gap:18px;align-items:center}
+    .hero{flex:1;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:20px;border-radius:12px;border:1px solid var(--glass-2)}
+    .hero h2{margin-top:6px}
+    .features{width:360px;background:linear-gradient(180deg,var(--card),#160712);padding:16px;border-radius:12px;border:1px solid var(--glass-2)}
+    .feature{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+    .chip{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--pink-1),var(--pink-2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#240014}
+
+    /* Simulator layout */
+    .layout{display:flex;gap:18px;margin-top:14px}
+    .canvasCard{flex:1;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:12px;padding:12px;border:1px solid var(--glass);box-shadow:0 10px 30px rgba(255,0,120,0.02)}
+    #simCanvas{width:100%;height:560px;border-radius:8px;background:linear-gradient(180deg,#120417 0%,#20051a 100%);display:block}
+    .controls{width:340px}
+    .panel{background:linear-gradient(180deg,var(--card),#160712);padding:12px;border-radius:12px;border:1px solid var(--glass-2)}
+    .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .btn{background:transparent;border:1px solid var(--pink-2);padding:10px 12px;border-radius:10px;color:var(--soft);cursor:pointer;font-weight:600}
+    .btn.primary{background:linear-gradient(90deg,var(--pink-1),var(--pink-2));color:#240014;border:none}
+    .modes{display:flex;gap:8px}
+    .mode{padding:8px 12px;border-radius:999px;border:1px solid var(--glass);cursor:pointer}
+    .mode.active{background:linear-gradient(90deg,var(--pink-1),var(--pink-2));color:#240014;border:none}
+    .slider{width:100%}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .legend .item{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.02);font-size:13px}
+    .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+    .stats{margin-top:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:8px;border-radius:8px}
+    .statRow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,0.02)}
+    .footer{margin-top:10px;color:var(--muted);font-size:12px;text-align:center}
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+
+    /* responsive */
+    @media(max-width:980px){.layout{flex-direction:column}.controls{width:100%}.canvasCard{order:2}.home{flex-direction:column}.features{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">MS</div>
+        <div>
+          <h1>Malware Simulator — Pink Theme</h1>
+          <div class="subtitle">Safe, educational simulator that demonstrates Worms • Trojans • Viruses</div>
+        </div>
+      </div>
+
+      <nav>
+        <button id="navHome" class="nav-btn">Home</button>
+        <button id="navSim" class="nav-btn primary">Open Simulator</button>
+      </nav>
+    </header>
+
+    <!-- HOME -->
+    <main id="homePage">
+      <div class="home">
+        <div class="hero">
+          <h2>Teach malware concepts visually — without real code</h2>
+          <p class="muted">This classroom tool simulates how different malicious behaviors spread through a network. It is fully non-destructive and intended for demonstrations, labs, and reports.</p>
+          <p style="margin-top:12px">Use the interactive simulator to:</p>
+          <ul style="margin-top:6px;color:var(--muted)">
+            <li>Compare propagation patterns of Worms, Viruses, and Trojans</li>
+            <li>Observe effects of patching and user interaction</li>
+            <li>Export observations and evaluate countermeasures</li>
+          </ul>
+          <div style="margin-top:16px;display:flex;gap:8px">
+            <button id="openSimBtn" class="nav-btn primary">Open Simulator</button>
+            <a href="report.pdf" class="nav-btn">Download Report</a>
+          </div>
+        </div>
+
+        <aside class="features">
+          <div class="feature"><div class="chip">1</div><div><strong>Safe</strong><div class="muted">No real malware code — purely illustrative behaviors.</div></div></div>
+          <div class="feature"><div class="chip">2</div><div><strong>Interactive</strong><div class="muted">Click nodes, seed infections, tune parameters live.</div></div></div>
+          <div class="feature"><div class="chip">3</div><div><strong>Explainable</strong><div class="muted">Tooltips, stats, and an included sample report to support lab assignments.</div></div></div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- SIMULATOR -->
+    <section id="simPage" style="display:none">
+      <div class="layout">
+        <div class="canvasCard">
+          <canvas id="simCanvas"></canvas>
+          <div id="tooltip" class="tooltip" style="display:none"></div>
+        </div>
+
+        <aside class="controls">
+          <div class="panel">
+            <div class="row" style="align-items:center">
+              <div style="display:flex;flex-direction:column">
+                <div style="font-weight:700">Mode</div>
+                <div class="subtitle">Select behavior</div>
+              </div>
+              <div class="modes">
+                <div id="mW" class="mode active">Worms</div>
+                <div id="mT" class="mode">Trojan</div>
+                <div id="mV" class="mode">Virus</div>
+              </div>
+            </div>
+
+            <div class="row" style="gap:8px">
+              <button id="startBtn" class="btn primary">Start</button>
+              <button id="pauseBtn" class="btn">Pause</button>
+              <button id="resetBtn" class="btn">Reset</button>
+            </div>
+
+            <div style="margin-top:12px">
+              <label>Infectiveness: <span id="infectVal">0.50</span></label>
+              <input id="infect" class="slider" type="range" min="0" max="1" step="0.01" value="0.5">
+            </div>
+
+            <div style="margin-top:10px">
+              <label>User-click success (Trojan): <span id="clickVal">0.40</span></label>
+              <input id="clickRate" class="slider" type="range" min="0" max="1" step="0.01" value="0.4">
+            </div>
+
+            <div style="margin-top:10px">
+              <label>Patch probability / tick: <span id="patchVal">0.12</span></label>
+              <input id="patch" class="slider" type="range" min="0" max="0.5" step="0.01" value="0.12">
+            </div>
+
+            <div style="margin-top:10px">
+              <label>Network size: <span id="sizeVal">24</span></label>
+              <input id="netSize" class="slider" type="range" min="6" max="80" step="1" value="24">
+            </div>
+
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button id="seedBtn" class="btn">Seed Infection</button>
+              <button id="spawnBtn" class="btn">Deploy Trojan</button>
+            </div>
+
+            <div class="legend">
+              <div class="item"><span class="dot" style="background:#f9a8d4"></span> Healthy</div>
+              <div class="item"><span class="dot" style="background:#ff4d9e"></span> Infected</div>
+              <div class="item"><span class="dot" style="background:#ffd6ea"></span> Compromised</div>
+              <div class="item"><span class="dot" style="background:#d6f5ea"></span> Patched</div>
+            </div>
+
+            <div class="stats" id="stats">
+              <div class="statRow"><div>Healthy</div><div id="sHealthy">0</div></div>
+              <div class="statRow"><div>Infected</div><div id="sInfected">0</div></div>
+              <div class="statRow"><div>Compromised</div><div id="sComp">0</div></div>
+              <div class="statRow"><div>Patched</div><div id="sPatched">0</div></div>
+              <div style="text-align:right;margin-top:8px;color:var(--muted)">Ticks: <span id="tick">0</span></div>
+            </div>
+
+            <div class="footer">Educational only — abstracts real-world complexity. Do not reuse for real attack code.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // Simple SPA nav between Home and Simulator
+    const homePage = document.getElementById('homePage');
+    const simPage = document.getElementById('simPage');
+    const navHome = document.getElementById('navHome');
+    const navSim = document.getElementById('navSim');
+    const openSimBtn = document.getElementById('openSimBtn');
+    const demoReport = document.getElementById('demoReport');
+
+    function showHome(){ homePage.style.display='block'; simPage.style.display='none'; navHome.classList.add('primary'); navSim.classList.remove('primary'); }
+    function showSim(){ homePage.style.display='none'; simPage.style.display='block'; navHome.classList.remove('primary'); navSim.classList.add('primary'); resize(); }
+
+    navHome.addEventListener('click', showHome);
+    navSim.addEventListener('click', showSim);
+    openSimBtn.addEventListener('click', showSim);
+
+
+    // ----------------- Simulator code (same as before) -----------------
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const tooltip = document.getElementById('tooltip');
+    let DPR = window.devicePixelRatio || 1;
+    let W, H;
+
+    function resize(){
+      if(!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      W = rect.width; H = rect.height;
+      canvas.width = Math.floor(W*DPR); canvas.height = Math.floor(H*DPR);
+      canvas.style.width = W+'px'; canvas.style.height = H+'px';
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+      draw();
+    }
+
+    window.addEventListener('resize', resize);
+
+    let nodes = [], edges = [], running=false, tickCount=0, tickInterval=null;
+    let mode = 'worms';
+
+    function Node(id,x,y){ this.id=id; this.x=x; this.y=y; this.r=12; this.status='healthy'; this.trojan=false; this.patched=false; }
+
+    function makeNetwork(n){
+      nodes=[]; edges=[];
+      const cx = W/2 || 500, cy = H/2 || 300;
+      for(let i=0;i<n;i++){
+        const a = (i/n)*Math.PI*2;
+        const rad = (Math.min(W||1000,H||600)/3) + (Math.random()*60-30);
+        const x = cx + Math.cos(a)*rad + (Math.random()*40-20);
+        const y = cy + Math.sin(a)*rad + (Math.random()*40-20);
+        nodes.push(new Node(i,x,y));
+      }
+      for(let i=0;i<n;i++){
+        for(let j=i+1;j<n;j++) if(Math.random()<0.12) edges.push([i,j]);
+      }
+      if(edges.length===0) for(let i=0;i<n-1;i++) edges.push([i,i+1]);
+    }
+
+    function draw(){
+      if(!ctx) return;
+      ctx.clearRect(0,0,W,H);
+      ctx.lineWidth=1.4; ctx.strokeStyle='rgba(255,255,255,0.03)';
+      edges.forEach(e=>{ const A=nodes[e[0]], B=nodes[e[1]]; if(A && B){ ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke(); }});
+      nodes.forEach(n=>{
+        let fill='#f9a8d4';
+        if(n.patched) fill='#d6f5ea'; else if(n.status==='infected') fill='#ff4d9e'; else if(n.status==='compromised') fill='#ffd6ea'; else fill='#f9a8d4';
+        ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill();
+        ctx.lineWidth=2; ctx.strokeStyle='rgba(0,0,0,0.4)'; ctx.stroke();
+        ctx.fillStyle='rgba(10,2,8,0.6)'; ctx.font='11px Inter'; ctx.textAlign='center'; ctx.fillText('N'+n.id,n.x,n.y+3);
+        if(n.trojan){ ctx.fillStyle='#ffecd8'; ctx.fillRect(n.x + n.r -6, n.y - n.r +2, 10,10); ctx.strokeStyle='#c67b4f'; ctx.strokeRect(n.x + n.r -6, n.y - n.r +2, 10,10); }
+      });
+      requestAnimationFrame(()=>{});
+    }
+
+    function tick(){
+      tickCount++; document.getElementById('tick').textContent = tickCount;
+      const infectRate = parseFloat(document.getElementById('infect').value);
+      const clickRate = parseFloat(document.getElementById('clickRate').value);
+      const patch = parseFloat(document.getElementById('patch').value);
+      const idMap = new Map(nodes.map(n=>[n.id,n]));
+
+      nodes.forEach(n=>{
+        if(n.status==='infected'){
+          const neigh = edges.filter(e=>e[0]===n.id||e[1]===n.id).map(e=> e[0]===n.id? idMap.get(e[1]) : idMap.get(e[0]));
+          neigh.forEach(nb=>{ if(nb && !nb.patched && nb.status==='healthy'){
+            if(mode==='worms' && Math.random()<infectRate) nb.status='infected';
+            if(mode==='virus' && Math.random()<infectRate*0.35) nb.status='infected';
+          }});
+        }
+        if(n.status==='compromised' && Math.random()<0.38) n.status='infected';
+      });
+
+      nodes.forEach(n=>{ if(!n.patched && Math.random()<patch) n.patched=true; });
+      if(Math.random()<0.08) seedInfected(1);
+      updateStats(); draw();
+    }
+
+    function start(){ if(running) return; running=true; const speed=600; tickInterval = setInterval(tick, speed); }
+    function pauseSim(){ running=false; clearInterval(tickInterval); }
+    function resetSim(){ pauseSim(); tickCount=0; document.getElementById('tick').textContent=0; nodes.forEach(n=>{n.status='healthy';n.trojan=false;n.patched=false}); draw(); }
+
+    function seedInfected(k=1){ const healthy = nodes.filter(n=>n.status==='healthy' && !n.patched); for(let i=0;i<k && healthy.length;i++){ const idx=Math.floor(Math.random()*healthy.length); healthy.splice(idx,1)[0].status='infected'; } updateStats(); draw(); }
+    function spawnTrojan(){ const cand = nodes.filter(n=>n.status==='healthy' && !n.trojan && !n.patched); if(cand.length===0) return; cand[Math.floor(Math.random()*cand.length)].trojan=true; draw(); }
+    function updateStats(){ document.getElementById('sHealthy').textContent = nodes.filter(n=>n.status==='healthy' && !n.patched).length; document.getElementById('sInfected').textContent = nodes.filter(n=>n.status==='infected').length; document.getElementById('sComp').textContent = nodes.filter(n=>n.status==='compromised').length; document.getElementById('sPatched').textContent = nodes.filter(n=>n.patched).length; }
+
+    canvas.addEventListener('mousemove', (e)=>{
+      const r = canvas.getBoundingClientRect(); const x = (e.clientX - r.left); const y = (e.clientY - r.top);
+      let found = null; nodes.forEach(n=>{ if(Math.hypot(n.x-x,n.y-y) < 18) found=n; });
+      if(found){ tooltip.style.display='block'; tooltip.style.left = (found.x + r.left + 12) + 'px'; tooltip.style.top = (found.y + r.top - 12) + 'px'; tooltip.innerHTML = 'N'+found.id + ' • ' + (found.status.toUpperCase()) + (found.patched?'<br/>Patched':'') + (found.trojan?'<br/>Trojan present':''); }
+      else tooltip.style.display='none';
+    });
+
+    canvas.addEventListener('click', (e)=>{
+      const r = canvas.getBoundingClientRect(); const x = (e.clientX - r.left); const y = (e.clientY - r.top);
+      let clicked = null; nodes.forEach(n=>{ if(Math.hypot(n.x-x,n.y-y) < 18) clicked=n; });
+      if(!clicked) return;
+      if(mode==='trojan'){
+        if(clicked.trojan && clicked.status==='healthy' && !clicked.patched){ if(Math.random()<parseFloat(document.getElementById('clickRate').value)){ clicked.status='compromised'; } clicked.trojan=false; }
+        else if(clicked.status==='compromised' && !clicked.patched){ clicked.status='infected'; }
+      } else if(mode==='worms'){
+        if(clicked.status==='healthy' && !clicked.patched && Math.random()<0.22) clicked.status='infected';
+      } else {
+        if(clicked.trojan && clicked.status==='healthy' && !clicked.patched){ if(Math.random()<parseFloat(document.getElementById('clickRate').value)) clicked.status='compromised'; clicked.trojan=false; }
+        else if(clicked.status==='compromised' && !clicked.patched) clicked.status='infected';
+        else if(clicked.status==='healthy' && !clicked.patched && Math.random()<0.08) clicked.status='infected';
+      }
+      updateStats(); draw();
+    });
+
+    document.getElementById('mW').addEventListener('click', ()=>{ setMode('worms'); });
+    document.getElementById('mT').addEventListener('click', ()=>{ setMode('trojan'); });
+    document.getElementById('mV').addEventListener('click', ()=>{ setMode('virus'); });
+    document.getElementById('startBtn').addEventListener('click', ()=>start());
+    document.getElementById('pauseBtn').addEventListener('click', ()=>pauseSim());
+    document.getElementById('resetBtn').addEventListener('click', ()=>resetSim());
+    document.getElementById('infect').addEventListener('input', (e)=>{ document.getElementById('infectVal').textContent = parseFloat(e.target.value).toFixed(2); });
+    document.getElementById('clickRate').addEventListener('input', (e)=>{ document.getElementById('clickVal').textContent = parseFloat(e.target.value).toFixed(2); });
+    document.getElementById('patch').addEventListener('input', (e)=>{ document.getElementById('patchVal').textContent = parseFloat(e.target.value).toFixed(2); });
+    document.getElementById('netSize').addEventListener('input', (e)=>{ document.getElementById('sizeVal').textContent = e.target.value; makeNetwork(parseInt(e.target.value)); resetSim(); });
+    document.getElementById('seedBtn').addEventListener('click', ()=>seedInfected(1));
+    document.getElementById('spawnBtn').addEventListener('click', ()=>spawnTrojan());
+
+    function setMode(m){ mode=m; document.querySelectorAll('.mode').forEach(el=>el.classList.remove('active')); document.getElementById(m==='worms'?'mW':m==='trojan'?'mT':'mV').classList.add('active'); }
+
+    function init(){ canvas.style.width = '100%'; canvas.style.height = '560px'; resize(); makeNetwork(parseInt(document.getElementById('netSize').value)); seedInfected(1); updateStats(); draw(); }
+
+    // initialize on first show of simulator if needed
+    let initialized=false;
+    function ensureInit(){ if(!initialized){ init(); initialized=true; }}
+    // show home by default
+    showHome();
+    // run init when user opens simulator
+    navSim.addEventListener('click', ()=>{ ensureInit(); });
+    openSimBtn.addEventListener('click', ()=>{ ensureInit(); });
+
+  </script>
+</body>
+</html>
